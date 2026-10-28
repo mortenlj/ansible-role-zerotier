@@ -2,12 +2,13 @@
 
 - block: # Install and enable zerotier-one
 
-  - name: run script if package installed
-    ansible.builtin.shell: |
-      curl -s 'https://raw.githubusercontent.com/zerotier/ZeroTierOne/master/doc/contact%40zerotier.com.gpg' | gpg --import && \
-      if z=$(curl -s 'https://install.zerotier.com/' | gpg); then echo "$z" | bash; fi
+  - name: Install zerotier-one using signature-verified upstream installer
+    ansible.builtin.script: install_verified_zerotier.sh
     args:
       creates: /usr/sbin/zerotier-one
+    environment:
+      ZEROTIER_GPG_URL: "{{ zerotier_gpg_url }}"
+      ZEROTIER_GPG_FINGERPRINT: "{{ zerotier_gpg_fingerprint }}"
     register: zerotier_client
     notify:
       - start zerotier-one

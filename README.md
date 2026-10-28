@@ -2,7 +2,8 @@
 ZeroTier
 =========
 
-This Ansible role adds the ZeroTier repository and installs the `zerotier-one` package using your system's package manager. Depending on the provided variables this role can also add and authorize new members to (existing) ZeroTier networks, and tell the new member to join the network.
+This Ansible role installs `zerotier-one` by running the upstream ZeroTier installer, after verifying its GPG signature against a pinned key fingerprint.
+Depending on the provided variables this role can also add and authorize new members to (existing) ZeroTier networks, and tell the new member to join the network.
 
 Forked from jakoberpf/ansible-role-zerotier, which again forked from m4rcu5nl/ansible-role-zerotier.
 
@@ -14,8 +15,27 @@ Technically this role has no requirements. If it's ran without any variables set
 [**zerotier_network_id**](#zerotier_network_id): when set hosts are told to join this network.  
 [**zerotier_api_accesstoken**](#zerotier_api_accesstoken): when set the role can handle member authentication and configuration using the ZeroTier API.  
 
+The installation tasks require `curl`, `gpg` and `bash` on the target host.
+GPG must support `--no-autostart`.
+
 Role Variables
 --------------
+
+### zerotier_gpg_url
+*Type*: string  
+*Default value*: `https://download.zerotier.com/contact@zerotier.com.gpg`  
+*Description*: The URL the ZeroTier public key is downloaded from.  
+It is defined in the role's `vars/main.yml`.
+
+### zerotier_gpg_fingerprint
+*Type*: string  
+*Default value*: `74A5E9C458E1A431F1DA57A71657198823E52A61`  
+*Description*: The full fingerprint of the primary key that must have signed the installer.  
+It is defined in the role's `vars/main.yml`.  
+The downloaded key file must contain exactly one primary key, and its fingerprint must equal this value, otherwise the installation fails.  
+All GPG operations use a private temporary keyring, so the target's own GPG keyring is neither used nor modified.  
+The installer is only executed after its signature has been verified by this key or one of its signing subkeys, and the signed content is what gets executed.  
+Nothing is downloaded or verified when `/usr/sbin/zerotier-one` already exists.
 
 ### zerotier_network_id
 *Type*: string  

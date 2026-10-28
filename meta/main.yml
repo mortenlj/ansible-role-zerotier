@@ -47,6 +47,9 @@ galaxy_info:
   - name: Fedora
     versions:
     - 28
+  - name: MacOSX
+    versions:
+    - all
   # - name: SomePlatform
   #   versions:
   #   - all

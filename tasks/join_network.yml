@@ -1,7 +1,11 @@
 ---
 - name: Join ZeroTier network
-  ansible.builtin.command: zerotier-cli join {{ zerotier_network_id }}
+  ansible.builtin.command:
+    argv:
+    - "{{ zerotier_cli_path }}"
+    - join
+    - "{{ zerotier_network_id }}"
   args:
-    creates: /var/lib/zerotier-one/networks.d/{{ zerotier_network_id }}.conf
+    creates: "{{ zerotier_state_directory }}/networks.d/{{ zerotier_network_id }}.conf"
   tags:
   - configuration

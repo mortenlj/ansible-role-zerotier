@@ -5,7 +5,7 @@
   - name: Install zerotier-one using signature-verified upstream installer
     ansible.builtin.script: install_verified_zerotier.sh
     args:
-      creates: /usr/sbin/zerotier-one
+      creates: "{{ zerotier_binary_path }}"
     environment:
       ZEROTIER_GPG_URL: "{{ zerotier_gpg_url }}"
       ZEROTIER_GPG_FINGERPRINT: "{{ zerotier_gpg_fingerprint }}"
@@ -19,13 +19,13 @@
       become: yes
       ansible.builtin.copy:
         src: "{{ zerotier_member_identiy_private }}"
-        dest: /var/lib/zerotier-one/identity.secret
+        dest: "{{ zerotier_state_directory }}/identity.secret"
 
     - name: Copy Public Identiy
       become: yes
       ansible.builtin.copy:
         src: "{{ zerotier_member_identiy_public }}"
-        dest: /var/lib/zerotier-one/identity.public
+        dest: "{{ zerotier_state_directory }}/identity.public"
     when: zerotier_member_identiy_private is defined and zerotier_member_identiy_public is defined
 
   - name: create facts.d

@@ -1,0 +1,6 @@
+---
+- name: Manage zerotier-one service
+  ansible.builtin.service:
+    name: zerotier-one
+    state: "{{ zerotier_service_state | default(omit) }}"
+    enabled: "{{ zerotier_service_enabled | default(omit) }}"

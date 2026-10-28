@@ -18,6 +18,12 @@ Technically this role has no requirements. If it's ran without any variables set
 The installation tasks require `curl`, `gpg` and `bash` on the target host.
 GPG must support `--no-autostart`.
 
+macOS is supported alongside Linux.
+On macOS the role uses `/Library/Application Support/ZeroTier/One` as state directory, `/usr/local/bin/zerotier-cli` as CLI, and the `com.zerotier.one` launchd service.
+The CLI is referenced by absolute path, so the installed custom fact does not depend on `PATH`.
+The `community.general` collection must be installed on the controller, as the role uses `community.general.launchd` for service management on macOS.
+The role does not escalate privileges itself, so the caller must run it with `become: true`.
+
 Role Variables
 --------------
 
@@ -35,7 +41,7 @@ It is defined in the role's `vars/main.yml`.
 The downloaded key file must contain exactly one primary key, and its fingerprint must equal this value, otherwise the installation fails.  
 All GPG operations use a private temporary keyring, so the target's own GPG keyring is neither used nor modified.  
 The installer is only executed after its signature has been verified by this key or one of its signing subkeys, and the signed content is what gets executed.  
-Nothing is downloaded or verified when `/usr/sbin/zerotier-one` already exists.
+Nothing is downloaded or verified when the ZeroTier binary already exists (`/usr/sbin/zerotier-one` on Linux, `/Library/Application Support/ZeroTier/One/zerotier-one` on macOS).
 
 ### zerotier_network_id
 *Type*: string  

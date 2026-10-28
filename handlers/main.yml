@@ -1,24 +1,24 @@
 ---
 # handlers file for ansible-role-zerotier
 - name: start zerotier-one
-  service:
-    name: zerotier-one
-    state: started
+  ansible.builtin.include_tasks: "service_{{ zerotier_platform }}.yml"
+  vars:
+    zerotier_service_state: started
 
 - name: stop zerotier-one
-  service:
-    name: zerotier-one
-    status: stopped
+  ansible.builtin.include_tasks: "service_{{ zerotier_platform }}.yml"
+  vars:
+    zerotier_service_state: stopped
 
 - name: restart zerotier-one
-  service:
-    name: zerotier-one
-    status: restarted
+  ansible.builtin.include_tasks: "service_{{ zerotier_platform }}.yml"
+  vars:
+    zerotier_service_state: restarted
 
 - name: enable zerotier-one
-  service:
-    name: zerotier-one
-    enabled: yes
+  ansible.builtin.include_tasks: "service_{{ zerotier_platform }}.yml"
+  vars:
+    zerotier_service_enabled: true
 
 - name: gather facts
   setup: ~

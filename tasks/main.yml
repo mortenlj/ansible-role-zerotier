@@ -1,5 +1,7 @@
 ---
 # tasks file for ansible-role-zerotier
+- include_vars: "platform_{{ zerotier_platform }}.yml"
+
 - import_tasks: install.yml
   when:
   - not skip_install | default(false) | bool

@@ -1,0 +1,6 @@
+---
+- name: Manage zerotier-one launchd service
+  community.general.launchd:
+    name: com.zerotier.one
+    state: "{{ zerotier_service_state | default(omit) }}"
+    enabled: "{{ zerotier_service_enabled | default(omit) }}"

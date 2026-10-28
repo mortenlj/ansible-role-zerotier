@@ -6,6 +6,15 @@ import subprocess
 import sys
 
 
+MACOS_CLI_PATH = "/usr/local/bin/zerotier-cli"
+
+
+def resolve_cli():
+    if sys.platform == "darwin":
+        return MACOS_CLI_PATH
+    return "zerotier-cli"
+
+
 @dataclasses.dataclass
 class Network:
     status: str
@@ -14,7 +23,7 @@ class Network:
 
 
 def get_node_id():
-    cmd = ["zerotier-cli", "-j", "info"]
+    cmd = [resolve_cli(), "-j", "info"]
     data = call_zerotier(cmd)
     return data["address"]
 
@@ -35,10 +44,10 @@ def call_zerotier(cmd, raw=False):
 
 
 def generate_networks():
-    cmd = ["zerotier-cli", "-j", "listnetworks"]
+    cmd = [resolve_cli(), "-j", "listnetworks"]
     for network in call_zerotier(cmd):
         network_id = network['id']
-        ip = call_zerotier(["zerotier-cli", "-j", "get", network_id, "ip"], raw=True)
+        ip = call_zerotier([resolve_cli(), "-j", "get", network_id, "ip"], raw=True)
         yield network_id, Network(network['status'], network['portDeviceName'], ip)
 
 

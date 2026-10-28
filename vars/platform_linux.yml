@@ -1,0 +1,4 @@
+---
+zerotier_binary_path: /usr/sbin/zerotier-one
+zerotier_state_directory: /var/lib/zerotier-one
+zerotier_cli_path: zerotier-cli

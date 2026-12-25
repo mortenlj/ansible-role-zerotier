@@ -3,7 +3,9 @@ ZeroTier
 =========
 
 This Ansible role installs `zerotier-one` by running the upstream ZeroTier installer, after verifying its GPG signature against a pinned key fingerprint.
-Depending on the provided variables this role can also add and authorize new members to (existing) ZeroTier networks, and tell the new member to join the network.
+Depending on the provided variables this role can also authorize and configure the member in (existing) ZeroTier networks, and tell the member to join the network.
+When both `zerotier_network_id` and `zerotier_api_accesstoken` are set, authorization and member configuration run on every role invocation as idempotent API upserts.
+The node ID is read directly from `zerotier-cli` and no longer depends on local facts.
 
 Forked from jakoberpf/ansible-role-zerotier, which again forked from m4rcu5nl/ansible-role-zerotier.
 
@@ -13,7 +15,7 @@ Requirements
 Technically this role has no requirements. If it's ran without any variables set it will only run the installation tasks. The following variables impact the role's behavior:
 
 [**zerotier_network_id**](#zerotier_network_id): when set hosts are told to join this network.  
-[**zerotier_api_accesstoken**](#zerotier_api_accesstoken): when set the role can handle member authentication and configuration using the ZeroTier API.  
+[**zerotier_api_accesstoken**](#zerotier_api_accesstoken): when set together with `zerotier_network_id`, the role authorizes and configures the member through the ZeroTier API on every run.  
 
 The installation tasks require `curl`, `gpg` and `bash` on the target host.
 GPG must support `--no-autostart`.
@@ -66,7 +68,7 @@ Nothing is downloaded or verified when the ZeroTier binary already exists (`/usr
 ### zerotier_api_accesstoken
 *Type*: string  
 *Default value*: `""`  
-*Description*: The access token needed to authorize with the ZeroTier API. You can generate one in your account settings at https://my.zerotier.com/. If this is left out then the newly joined member will not be automatically authorized.
+*Description*: The access token needed to authorize with the ZeroTier API. You can generate one in your account settings at https://my.zerotier.com/. If this is left out then the member will not be automatically authorized.
 
 ### zerotier_api_url
 *Type*: string  

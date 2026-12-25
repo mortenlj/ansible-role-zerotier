@@ -1,8 +1,19 @@
 ---
+- name: Read local ZeroTier node info
+  ansible.builtin.command:
+    argv:
+    - "{{ zerotier_cli_path }}"
+    - "-j"
+    - info
+  register: zerotier_node_info
+  changed_when: false
+  tags:
+  - configuration
+
 - block:
-  - name: Authorize new members to network
+  - name: Authorize member in network
     ansible.builtin.uri:
-      url: "{{ zerotier_api_url }}/api/network/{{ zerotier_network_id }}/member/{{ ansible_facts['local']['zerotier']['node_id'] }}"
+      url: "{{ zerotier_api_url }}/api/network/{{ zerotier_network_id }}/member/{{ (zerotier_node_info.stdout | from_json)['address'] }}"
       method: POST
       headers:
         Authorization: bearer {{ zerotier_api_accesstoken }}
@@ -13,13 +24,10 @@
       body_format: json
     register: auth_apiresult
     delegate_to: "{{ zerotier_api_delegate }}"
-    when:
-    - ansible_facts['local']['zerotier']['networks'][zerotier_network_id] is not defined or
-      ansible_facts['local']['zerotier']['networks'][zerotier_network_id]['status'] != 'OK'
 
   - name: Configure members in network
     ansible.builtin.uri:
-      url: "{{ zerotier_api_url }}/api/network/{{ zerotier_network_id }}/member/{{ ansible_facts['local']['zerotier']['node_id'] }}"
+      url: "{{ zerotier_api_url }}/api/network/{{ zerotier_network_id }}/member/{{ (zerotier_node_info.stdout | from_json)['address'] }}"
       method: POST
       headers:
         Authorization: bearer {{ zerotier_api_accesstoken }}
